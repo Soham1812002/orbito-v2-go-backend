@@ -90,8 +90,6 @@
               Vehicle name
               <input
                 name="name"
-                required
-                maxlength="100"
                 placeholder="Delivery Van 1"
               />
             </label>
@@ -99,31 +97,22 @@
               Vehicle number
               <input
                 name="registrationNumber"
-                required
-                maxlength="32"
                 placeholder="GJ 01 AB 1234"
               />
             </label>
             <label>
               Vehicle type
-              <select name="vehicleType">
-                <option value="van">Van</option>
-                <option value="car">Car</option>
-                <option value="truck">Truck</option>
-                <option value="bus">Bus</option>
-                <option value="other">Other</option>
-              </select>
+              <input
+                name="vehicleType"
+                value="other"
+                placeholder="Van, car, truck…"
+              />
             </label>
             <label class="device-field">
               IMEI
               <input
                 name="imei"
-                required
-                inputmode="numeric"
-                pattern="[0-9]{15}"
-                minlength="15"
-                maxlength="15"
-                placeholder="15 digits"
+                placeholder="Tracker identifier"
               />
             </label>
             <label class="device-field">
@@ -139,8 +128,6 @@
               Device model
               <input
                 name="model"
-                required
-                maxlength="80"
                 placeholder="Model printed on hardware"
               />
             </label>
@@ -148,7 +135,6 @@
               Firmware
               <input
                 name="firmware"
-                maxlength="80"
                 placeholder="Unknown if not supplied"
               />
             </label>
@@ -169,7 +155,6 @@
             <textarea
               name="notes"
               rows="3"
-              maxlength="1000"
             ></textarea>
           </label>
           <label class="checkbox">
@@ -212,19 +197,11 @@
           <div class="form-grid">
             <label>
               New tracker IMEI
-              <input
-                id="replacement-imei"
-                inputmode="numeric"
-                pattern="[0-9]{15}"
-                maxlength="15"
-              />
+              <input id="replacement-imei" />
             </label>
             <label>
               Model
-              <input
-                id="replacement-model"
-                maxlength="80"
-              />
+              <input id="replacement-model" />
             </label>
             <label>
               Profile
@@ -232,10 +209,7 @@
             </label>
             <label>
               Firmware (optional)
-              <input
-                id="replacement-firmware"
-                maxlength="80"
-              />
+              <input id="replacement-firmware" />
             </label>
           </div>
           <p

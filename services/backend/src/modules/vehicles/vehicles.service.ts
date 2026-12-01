@@ -53,7 +53,7 @@ export function createVehicleService(deps: {
 
         await tx.vehicles.update(actor.organization_id, id, {
           ...data,
-          ...(data.registrationNumber
+          ...(data.registrationNumber !== undefined
             ? { registrationKey: registrationKey(data.registrationNumber) }
             : {}),
         });

@@ -103,7 +103,7 @@ The gateway reads packet types and preserves device-provided alert identifiers/c
 
 These decoder changes apply to newly received packets. Previously stored diagnostics remain unchanged; there is no automatic replay or database migration for this update. The changes do not make a tracker send location packets and do not introduce device configuration commands.
 
-The protocol PDFs and evidence/gaps are in `.docs/` and [.docs/IMPLEMENTATION_PLAN.md](.docs/IMPLEMENTATION_PLAN.md). IMEI is an identifier, not authentication. Test the actual hardware/firmware before declaring a profile supported.
+The protocol PDFs and evidence/gaps are in `.docs/` and [.docs/IMPLEMENTATION_PLAN.md](.docs/IMPLEMENTATION_PLAN.md). IMEI is an identifier, not authentication. Vehicle and tracker text fields accept arbitrary text, including blank values, without format or length rules; vehicle type is free text. IMEI remains a string and unique, and plate uniqueness still uses normalized comparison keys. Apply migration `004_relax_device_identifier.sql` to remove the database IMEI format check. Protocol profiles, operational types/intervals, permissions and assignment integrity remain enforced. Saving an arbitrary identifier does not change the documented identifiers accepted by the hardware wire protocols. Test the actual hardware/firmware before declaring a profile supported.
 
 GT06N source evidence, PDF corrections, implementation decisions, QA results and rollout notes are in [.docs/GT06N_INTEGRATION.md](.docs/GT06N_INTEGRATION.md). Commands, address replies and SOS SMS delivery remain outside this integration. Protocols still share gateway capacity; adding a profile is not a claim of resource isolation or greater fleet capacity.
 

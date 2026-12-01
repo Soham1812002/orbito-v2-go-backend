@@ -6,8 +6,9 @@ import { decodedEvent } from '../shared/contracts/events.js';
 import { fingerprint } from '../services/backend/src/modules/ingestion/ingestion.policy.js';
 import { hashPassword, verifyPassword } from '../services/backend/src/modules/auth/passwords.js';
 import { event } from './fixtures.js';
+import { assignmentInput } from '../services/backend/src/modules/assignments/assignments.schemas.js';
 
-test('IMEI stays a 15-digit string and plate comparisons normalize separators', () => {
+test('IMEI stays a string and plate comparisons normalize separators', () => {
   const valid = {
     name: 'Van',
     registrationNumber: 'gj 01-ab 1234',
@@ -20,6 +21,41 @@ test('IMEI stays a 15-digit string and plate comparisons normalize separators', 
   assert.equal(registrationKey(valid.registrationNumber), 'GJ01AB1234');
   assert.throws(() => vehicleInput.parse({ ...valid, imei: 123456789012345 }));
   assert.throws(() => vehicleInput.parse({ ...valid, organizationId: randomUUID() }));
+});
+test('registration and replacement accept unrestricted text including blanks', () => {
+  const base = {
+    name: '',
+    registrationNumber: '!!!',
+    imei: 'tracker-01',
+    profileId: 'concox-v29-standard',
+    model: '',
+    firmware: '  custom firmware  ',
+    vehicleType: 'custom equipment',
+    notes: 'x'.repeat(2000),
+  };
+
+  for (const imei of ['', '1', '01234567890123456789', 'tracker-01']) {
+    const parsed = vehicleInput.parse({ ...base, imei });
+
+    assert.equal(parsed.imei, imei);
+    assert.equal(parsed.name, '');
+    assert.equal(parsed.firmware, base.firmware);
+    assert.equal(parsed.vehicleType, base.vehicleType);
+    assert.equal(parsed.notes, base.notes);
+    const replacement = assignmentInput.parse({
+      device: { imei, model: '', profileId: base.profileId },
+      effectiveAt: new Date().toISOString(),
+    });
+
+    assert.equal(replacement.device!.imei, imei);
+  }
+
+  const long = 'x'.repeat(2000);
+
+  assert.equal(vehicleInput.parse({ ...base, name: long }).name, long);
+  assert.equal(vehicleInput.parse({ ...base, registrationNumber: long }).registrationNumber, long);
+  assert.equal(vehicleInput.parse({ ...base, model: long }).model, long);
+  assert.equal(vehicleInput.parse({ ...base, firmware: long }).firmware, long);
 });
 test('unavailable values remain null; bad coordinates/checksum combinations rejected', () => {
   const e = event();

@@ -56,6 +56,15 @@ test(
           'utf8',
         ),
       );
+      await pool.query(
+        await readFile(
+          new URL(
+            '../services/backend/migrations/004_relax_device_identifier.sql',
+            import.meta.url,
+          ),
+          'utf8',
+        ),
+      );
       const org = randomUUID();
       const foreignOrg = randomUUID();
       const password = 'integration-test-password';
@@ -289,6 +298,64 @@ test(
               ])
             ).rows[0].vehicle_id,
             registered.vehicleId,
+          );
+        },
+      );
+      await t.test(
+        'arbitrary registration text persists and blank plate edits update its key',
+        async () => {
+          const data = {
+            ...input(),
+            name: '',
+            registrationNumber: '!!!',
+            imei: 'tracker-custom-identifier',
+            model: '',
+            firmware: '  custom  ',
+            vehicleType: 'excavator',
+            notes: 'x'.repeat(2000),
+          };
+          const response = await request('/api/v1/vehicles', 'POST', data);
+
+          assert.equal(response.status, 201);
+          const ids = (await response.json()) as { vehicleId: string; deviceId: string };
+          const saved = (
+            await pool.query(
+              'SELECT v.name,v.vehicle_type,v.notes,d.imei,d.model,d.firmware FROM vehicles v JOIN devices d ON d.id=$2 WHERE v.id=$1',
+              [ids.vehicleId, ids.deviceId],
+            )
+          ).rows[0];
+
+          assert.equal(saved.imei, data.imei);
+          assert.equal(saved.name, '');
+          assert.equal(saved.model, '');
+          assert.equal(saved.firmware, data.firmware);
+          assert.equal(saved.vehicle_type, data.vehicleType);
+          assert.equal(saved.notes, data.notes);
+          assert.equal(
+            (
+              await request(`/api/v1/vehicles/${ids.vehicleId}`, 'PATCH', {
+                registrationNumber: '',
+              })
+            ).status,
+            200,
+          );
+          const plate = (
+            await pool.query(
+              'SELECT registration_number,registration_key FROM vehicles WHERE id=$1',
+              [ids.vehicleId],
+            )
+          ).rows[0];
+
+          assert.equal(plate.registration_number, '');
+          assert.equal(plate.registration_key, '');
+          assert.equal(
+            (
+              await request(`/api/v1/vehicles/${ids.vehicleId}/device-assignment`, 'POST', {
+                device: { imei: '', model: '', profileId: data.profileId },
+                effectiveAt: new Date().toISOString(),
+              })
+            ).status,
+            200,
           );
         },
       );
